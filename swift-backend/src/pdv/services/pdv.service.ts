@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateVendaDto } from '../dto/create-venda.dto';
+import { CryptoService } from 'src/core/crypto/crypto.service';
 
 interface ItemVendaTemp {
   id_produto: number;
@@ -11,7 +12,37 @@ interface ItemVendaTemp {
 
 @Injectable()
 export class PdvService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly _cryptoService: CryptoService
+  ) {}
+
+  // Função para descriptografar os dados da venda
+  private descriptografarVenda(venda: any) {
+    const decryptSafe = (value: string) => {
+      if (!value) return null;
+      try {
+        return this._cryptoService.decrypt(value);
+      } catch (err) {
+        // Se não conseguir descriptografar, retorna o valor original
+        return value;
+      }
+    };
+
+    return {
+      ...venda,
+      usuario: venda.usuario ? {
+        ...venda.usuario,
+        nome: decryptSafe(venda.usuario.nome),
+      } : null,
+      cliente: venda.cliente ? {
+        ...venda.cliente,
+        nome: decryptSafe(venda.cliente.nome),
+        sobrenome: decryptSafe(venda.cliente.sobrenome),
+        cpf: decryptSafe(venda.cliente.cpf),
+      } : null,
+    };
+  }
 
   async criarVenda(dto: CreateVendaDto) {
     // Verifica se o usuário existe
@@ -142,7 +173,7 @@ export class PdvService {
   }
 
   async listarVendas() {
-    return await this.prisma.venda.findMany({
+    const vendas = await this.prisma.venda.findMany({
       select: {
         id: true,
         total: true,
@@ -155,6 +186,7 @@ export class PdvService {
         cliente: {
           select: {
             nome: true,
+            sobrenome: true,
             cpf: true,
           },
         },
@@ -171,10 +203,13 @@ export class PdvService {
       },
       orderBy: { id: 'desc' },
     });
+
+    // Descriptografa cada venda antes de retornar
+    return vendas.map(venda => this.descriptografarVenda(venda));
   }
 
   async listarVendasPorUsuario(usuarioId: number) {
-    return await this.prisma.venda.findMany({
+    const vendas = await this.prisma.venda.findMany({
       where: { id_usuario: usuarioId },
       select: {
         id: true,
@@ -188,10 +223,13 @@ export class PdvService {
       },
       orderBy: { id: 'desc' },
     });
+
+    // Descriptografa cada venda antes de retornar
+    return vendas.map(venda => this.descriptografarVenda(venda));
   }
 
   async listarVendasPorCliente(clienteId: number) {
-    return await this.prisma.venda.findMany({
+    const vendas = await this.prisma.venda.findMany({
       where: { id_cliente: clienteId },
       select: {
         id: true,
@@ -200,10 +238,15 @@ export class PdvService {
         cliente: {
           select: {
             nome: true,
+            sobrenome: true,
+            cpf: true,
           },
         },
       },
       orderBy: { id: 'desc' }, 
-    })
+    });
+
+    // Descriptografa cada venda antes de retornar
+    return vendas.map(venda => this.descriptografarVenda(venda));
   }
 }
