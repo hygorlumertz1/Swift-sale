@@ -1,5 +1,5 @@
 import { Controller, Post, Body, Get, Param, Delete } from '@nestjs/common';
-import { PdvService } from '../services/pdv.serice';
+import { PdvService } from '../services/pdv.service';
 import { CreateVendaDto } from '../dto/create-venda.dto';
 
 @Controller('pdv')

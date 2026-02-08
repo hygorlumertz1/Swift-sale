@@ -10,7 +10,7 @@ import { FaCashRegister, FaArrowLeft } from 'react-icons/fa';
 
 // novos icones
 const menuItems = [
-  { title: 'Vendas Realizadas', icon: <FaCashRegister  />, color: '#42a5f5', path: '/vendas/vendasRealizadas' }
+  { title: 'Vendas Realizadas', icon: <FaCashRegister  />, color: '#42a5f5', path: '/faturamento/tickets' }
 ];
 
 function Faturamento() {

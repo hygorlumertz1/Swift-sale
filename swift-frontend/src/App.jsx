@@ -8,6 +8,7 @@ import Vendas from "./pages/vendas/Vendas.tsx";
 import Configuracao from "./pages/configuracao/Configuracao.jsx"
 import Clientes from "./pages/clientes/Clientes.tsx"
 import Faturamento from "./pages/faturamento/Faturamento.tsx"
+import Tickets from "./pages/faturamento/Tickets.tsx"
  
 import './styles/global.css';
 import 'simple-notify/dist/simple-notify.css';
@@ -32,6 +33,7 @@ function App() {
           <Route path="/configuracao" element={<ProtectedRoute><Configuracao /></ProtectedRoute>} />
           <Route path="/vendas" element={<ProtectedRoute><Vendas /></ProtectedRoute>} />
           <Route path="/faturamento" element={<ProtectedRoute><Faturamento /></ProtectedRoute>} />
+          <Route path="/faturamento/tickets" element={<ProtectedRoute><Tickets /></ProtectedRoute>} />
         </Routes>
       </AuthProvider>
     </Router>
